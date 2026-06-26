@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Checkout</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            padding: 20px;
+        }
+        
+        .send-btn {
+            position: fixed;
+            bottom: 15px;
+            right: 15px;
+            width: auto;
+            padding: 12px 20px;
+            background: green;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            z-index: 999;
+        }
+        
+        .back-btn {
+            position: fixed;
+            bottom: 15px;
+            left: 15px;
+            width: auto;
+            padding: 4px 20px;
+            background: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            z-index: 999;
+            font-size: small;
+        }
+        
+        button:disabled {
+            background: gray;
+        }
+        
+        .item {
+            border-bottom: 1px solid #ccc;
+            padding: 10px 10px;
+        }
+        
+        #msg {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+        
+        .total-list {
+            position: fixed;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 3px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+        }
+        
+        .fb {
+            background-color: #2196F3;
+            padding: 10px 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>Chat me on facebook and send me the phone number </h2>
+    <div class="fb" onclick="goFacebook()">
+        Facebook</div>
+
+
+    <h2>🧾 Checkout</h2>
+
+    <form id="form">
+
+        <input type="hidden" name="name" id="name">
+        <input type="hidden" name="address" id="address">
+        <input type="hidden" name="phone" id="phone">
+        <input type="hidden" name="deliver" id="deliver">
+        <input type="hidden" name="items" id="items">
+        <input type="hidden" name="total" id="total">
+
+        <p><b>Name:</b> <span id="n"></span></p>
+        <p><b>Address:</b> <span id="a"></span></p>
+        <p><b>Phone:</b> <span id="p"></span></p>
+        <p><b>Delivery:</b> <span id="d"></span></p>
+
+        <h3>Items:</h3>
+        <div id="itemList"></div>
+
+        <div class="total-list">
+            Total: ₱<span id="t"></span>
+        </div>
+        <button type="submit" id="submitBtn" class="send-btn " onclick="gosend()">
+            Send Order
+        </button>
+
+        <button type="button" class="back-btn" onclick="goShop()">
+⬅ Back Shop
+</button>
+
+    </form>
+
+    <p id="msg"></p>
+    <script src="checkout.js"></script>
+
+    <script>
+        function goFacebook() {
+            window.location.href = "https://www.facebook.com/tiroy.bautista/";
+        }
+
+        function goShop() {
+            window.location.href = "cart12.html";
+        }
+
+        let name = localStorage.getItem("name") || "";
+        let address = localStorage.getItem("address") || "";
+        let phone = localStorage.getItem("phone") || "";
+        let delivery = localStorage.getItem("deliver") || "";
+
+        // ✅ FIXED CART LOAD
+        let cartItems = JSON.parse(localStorage.getItem("cart")) || [];
+
+        let total = 0;
+        let itemsHTML = "";
+
+        // BUILD ITEMS (FIXED)
+        cartItems.forEach(item => {
+
+            let subtotal = item.price * item.qty;
+            total += subtotal;
+
+            itemsHTML += `
+                <div class="item">
+                    <b>${item.name}</b><br>
+                    Price: ₱${item.price}<br>
+                    Qty: ${item.qty}<br>
+                    Subtotal: ₱${subtotal}
+                </div>
+            `;
+        });
+
+        // DISPLAY
+        document.getElementById("n").innerText = name;
+        document.getElementById("a").innerText = address;
+        document.getElementById("p").innerText = phone;
+        document.getElementById("d").innerText = delivery;
+
+
+        document.getElementById("itemList").innerHTML = itemsHTML;
+        document.getElementById("t").innerText = total;
+
+        // HIDDEN INPUTS (FIXED IDs)
+        document.getElementById("name").value = name;
+        document.getElementById("address").value = address;
+        document.getElementById("phone").value = phone;
+        document.getElementById("deliver").value = delivery;
+        document.getElementById("items").value = itemsHTML;
+        document.getElementById("total").value = total;
+
+        // SUBMIT
+        form.addEventListener("submit", async(e) => {
+            e.preventDefault();
+
+            submitBtn.disabled = true;
+            submitBtn.innerText = "⏳ Sending...";
+
+            msg.innerText = "Submitting order...";
+
+            try {
+
+                const response = await fetch(url, {
+                    method: "POST",
+                    body: new FormData(form)
+                });
+
+                const result = await response.text();
+
+                if (response.ok) {
+
+                    msg.innerText = "🎉 Order Sent Successfully! Thank you for your order. 😊🍔";
+                    // ✅ FIX: clear correct cart
+                    localStorage.removeItem("cart");
+
+                } else {
+                    msg.innerText = "❌ Failed: " + result;
+                }
+
+            } catch (error) {
+                msg.innerText = "❌ Network Error";
+            }
+
+            submitBtn.disabled = false;
+            submitBtn.innerText = "Send Order";
+        });
+    </script>
+
+</body>
+
+</html>
